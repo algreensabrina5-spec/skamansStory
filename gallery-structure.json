@@ -1,0 +1,18 @@
+{
+  "praktikum": {
+    "name": "praktikum",
+    "description": "Kegiatan praktikum laboratorium",
+    "images": [
+      {"src": "galeriData/praktikum/praktikum1.jpg", "title": "Percobaan Kimia"},
+      {"src": "galeriData/praktikum/praktikum2.jpg", "title": "Eksperimen Fisika"}
+    ]
+  },
+  "table_manner": {
+    "name": "Kunjungan_Industri", 
+    "description": "Pelatihan etiket makan",
+    "images": [
+      {"src": "galeriData/Kunjungan_Indusrti/KI1.png", "title": "Table Setting"},
+      {"src": "galeriData/Kunjungan_Indusrti/KI2.jpg", "title": "Etiket Makan"}
+    ]
+  }
+}

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galeri Kegiatan Sekolah</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        /* CSS sama seperti sebelumnya */
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #4cc9f0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fb;
+            color: var(--dark-color);
+            padding-top: 56px;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(67, 97, 238, 0.8), rgba(63, 55, 201, 0.9));
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .category-card, .gallery-item {
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border: none;
+        }
+        
+        .category-card:hover, .gallery-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .category-img, .gallery-img {
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+            width: 100%;
+        }
+        
+        .category-card:hover .category-img,
+        .gallery-item:hover .gallery-img {
+            transform: scale(1.05);
+        }
+        
+        .image-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+            color: white;
+            padding: 20px 15px 10px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .gallery-item:hover .image-overlay {
+            transform: translateY(0);
+        }
+        
+        .filter-btn {
+            border-radius: 30px;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn.active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .back-to-top {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .back-to-top.show {
+            opacity: 1;
+        }
+        
+        .section-title {
+            position: relative;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background-color: var(--primary-color);
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="bi bi-camera-fill me-2"></i>Galeri Sekolah
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+        <div class="container">
+            <h1 class="display-4 fw-bold mb-3">Galeri Kegiatan Sekolah</h1>
+            <p class="lead mb-4">Mendokumentasikan momen berharga dalam setiap aktivitas pembelajaran</p>
+            <a href="#gallery" class="btn btn-light btn-lg px-4 py-2 rounded-pill fw-bold">Lihat Galeri</a>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="categories-section py-5">
+        <div class="container">
+            <h2 class="section-title">Kategori Kegiatan</h2>
+            <div class="row g-4" id="categories-container">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="gallery-section py-5 bg-white">
+        <div class="container">
+            <h2 class="section-title">Semua Foto</h2>
+            
+            <!-- Filter Buttons -->
+            <div class="d-flex flex-wrap justify-content-center mb-4" id="filter-buttons">
+                <button class="btn btn-primary filter-btn active" data-filter="all">Semua</button>
+            </div>
+            
+            <!-- Gallery Grid -->
+            <div class="row g-4" id="gallery-container">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Load gallery structure from JSON file
+        async function loadGalleryStructure() {
+            try {
+                const response = await fetch('gallery-structure.json');
+                if (!response.ok) {
+                    throw new Error('File gallery-structure.json tidak ditemukan');
+                }
+                return await response.json();
+            } catch (error) {
+                console.error('Error loading gallery structure:', error);
+                // Fallback data jika JSON tidak ada
+                return {
+                    "praktikum": {
+                        "name": "Praktikum",
+                        "description": "Kegiatan praktikum laboratorium",
+                        "images": [
+                            {"src": "galleryData/praktikum/praktikum1.jpg", "title": "Praktikum Kimia"},
+                            {"src": "galleryData/praktikum/praktikum2.jpg", "title": "Eksperimen Fisika"}
+                        ]
+                    },
+                    "table_manner": {
+                        "name": "Table Manner", 
+                        "description": "Pelatihan etiket makan",
+                        "images": [
+                            {"src": "galleryData/table_manner/table1.jpg", "title": "Table Setting"},
+                            {"src": "galleryData/table_manner/table2.jpg", "title": "Etiket Makan"}
+                        ]
+                    }
+                };
+            }
+        }
+
+        // Wait for DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Load gallery structure
+            const galleryData = await loadGalleryStructure();
+            
+            // Load categories
+            loadCategories(galleryData);
+            
+            // Load gallery with all images
+            loadGallery('all', galleryData);
+            
+            // Set up filter buttons
+            setupFilterButtons(galleryData);
+            
+            // Set up back to top button
+            setupBackToTop();
+            
+            // Set up smooth scrolling for navigation links
+            setupSmoothScrolling();
+        });
+
+        function loadCategories(galleryData) {
+            const container = document.getElementById('categories-container');
+            container.innerHTML = '';
+            
+            for (const [key, category] of Object.entries(galleryData)) {
+                const categoryCard = document.createElement('div');
+                categoryCard.className = 'col-md-6 col-lg-4';
+                
+                // Gunakan gambar pertama dari kategori sebagai thumbnail
+                const thumbnailSrc = category.images.length > 0 
+                    ? category.images[0].src 
+                    : 'https://via.placeholder.com/300x200/4361ee/ffffff?text=' + encodeURIComponent(category.name);
+                
+                categoryCard.innerHTML = `
+                    <div class="category-card bg-white">
+                        <img src="${thumbnailSrc}" class="category-img" alt="${category.name}" 
+                             onerror="this.src='https://via.placeholder.com/300x200/4361ee/ffffff?text=${encodeURIComponent(category.name)}'">
+                        <div class="card-body p-4">
+                            <h5 class="card-title">${category.name}</h5>
+                            <p class="card-text text-muted">${category.description}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-primary">${category.images.length} Foto</span>
+                                <button class="btn btn-sm btn-outline-primary view-category" data-category="${key}">Lihat Semua</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(categoryCard);
+            }
+            
+            // Add event listeners to category buttons
+            document.querySelectorAll('.view-category').forEach(button => {
+                button.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+                    loadGallery(category, galleryData);
+                    
+                    // Update active filter button
+                    document.querySelectorAll('.filter-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                        if (btn.getAttribute('data-filter') === category) {
+                            btn.classList.add('active');
+                        }
+                    });
+                    
+                    // Scroll to gallery section
+                    document.getElementById('gallery').scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+        }
+
+        function loadGallery(filter, galleryData) {
+            const container = document.getElementById('gallery-container');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+            
+            // Simulate loading delay
+            setTimeout(() => {
+                container.innerHTML = '';
+                
+                let imagesToShow = [];
+                
+                if (filter === 'all') {
+                    // Show all images from all categories
+                    for (const [categoryKey, category] of Object.entries(galleryData)) {
+                        category.images.forEach(image => {
+                            imagesToShow.push({
+                                ...image,
+                                category: categoryKey,
+                                categoryName: category.name
+                            });
+                        });
+                    }
+                } else {
+                    // Show images from specific category
+                    const category = galleryData[filter];
+                    if (category) {
+                        category.images.forEach(image => {
+                            imagesToShow.push({
+                                ...image,
+                                category: filter,
+                                categoryName: category.name
+                            });
+                        });
+                    }
+                }
+                
+                if (imagesToShow.length === 0) {
+                    container.innerHTML = `
+                        <div class="col-12 text-center py-5">
+                            <i class="bi bi-images display-1 text-muted mb-3"></i>
+                            <h4 class="text-muted">Tidak ada gambar untuk kategori ini</h4>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                imagesToShow.forEach(item => {
+                    const galleryItem = document.createElement('div');
+                    galleryItem.className = 'col-sm-6 col-md-4 col-lg-3';
+                    
+                    galleryItem.innerHTML = `
+                        <div class="gallery-item">
+                            <img src="${item.src}" class="gallery-img" alt="${item.title}" 
+                                 onerror="this.src='https://via.placeholder.com/300x200/6c757d/ffffff?text=Gambar+Tidak+Ditemukan'">
+                            <div class="image-overlay">
+                                <h6 class="mb-1">${item.title}</h6>
+                                <small>${item.categoryName}</small>
+                            </div>
+                        </div>
+                    `;
+                    
+                    container.appendChild(galleryItem);
+                });
+            }, 500);
+        }
+
+        function setupFilterButtons(galleryData) {
+            const container = document.getElementById('filter-buttons');
+            
+            // Add category buttons
+            for (const [key, category] of Object.entries(galleryData)) {
+                const button = document.createElement('button');
+                button.className = 'btn btn-outline-primary filter-btn';
+                button.textContent = category.name;
+                button.setAttribute('data-filter', key);
+                container.appendChild(button);
+            }
+            
+            // Add event listeners to filter buttons
+            document.querySelectorAll('.filter-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    document.querySelectorAll('.filter-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    // Load gallery with selected filter
+                    const filter = this.getAttribute('data-filter');
+                    loadGallery(filter, galleryData);
+                });
+            });
+        }
+
+        function setupBackToTop() {
+            const backToTopButton = document.createElement('a');
+            backToTopButton.href = '#';
+            backToTopButton.className = 'back-to-top';
+            backToTopButton.innerHTML = '<i class="bi bi-arrow-up"></i>';
+            backToTopButton.id = 'backToTop';
+            document.body.appendChild(backToTopButton);
+            
+            window.addEventListener('scroll', function() {
+                if (window.pageYOffset > 300) {
+                    backToTopButton.classList.add('show');
+                } else {
+                    backToTopButton.classList.remove('show');
+                }
+            });
+            
+            backToTopButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+
+        function setupSmoothScrolling() {
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#') return;
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+    </script>
+</body>
+</html>
